@@ -46,6 +46,7 @@ input[type=text],input[type=search],textarea{width:100%;font-size:16px;padding:1
 label.f{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
 .go{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:12px;background:var(--or);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
 .go:disabled{opacity:.45;cursor:not-allowed}
+.go.done,.go.done:disabled{opacity:1;background:var(--card);color:var(--or);border:2px solid var(--or)}
 #msg{min-height:1.4em;margin:10px 0 0;font-size:14px;font-weight:700}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .tools input{flex:1 1 220px}
@@ -621,7 +622,16 @@ function slots(){
   $('cus').disabled=$('cusb').disabled=st.picks.length>=3;
   upSend();
 }
-function upSend(){const end=Date.now()>=REL;$('send').disabled=end||!dbReady||(!st.picks.length&&!st.free.trim());$('send').textContent=end?'投票は締め切りました':'投票する'}
+// 送る内容（比較用にも使う）
+let sent='';
+function body(){return {nick:st.nick.trim().slice(0,20),free:st.free.trim().slice(0,300),
+  picks:st.picks.slice(0,3).map(p=>byId[p.id]?{id:p.id,c:String(p.c||'').trim().slice(0,60)}:{id:p.id,n:String(p.n||'').slice(0,60),c:String(p.c||'').trim().slice(0,60)})}}
+function upSend(){
+  const b=$('send'),end=Date.now()>=REL,same=!!sent&&JSON.stringify(body())===sent;
+  b.disabled=end||!dbReady||same||(!st.picks.length&&!st.free.trim());
+  b.textContent=end?(sent?'投票済み（締め切りました）':'投票は締め切りました'):same?'✓ 投票済み':sent?'投票内容を更新する':'投票する';
+  b.classList.toggle('done',same||(end&&!!sent));
+}
 function snap(){ls('draft',JSON.stringify(st))}
 
 function rank(){
@@ -671,8 +681,8 @@ $('sort').addEventListener('click',()=>{st.asc=!st.asc;$('sort').textContent=st.
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id,i=st.picks.findIndex(p=>p.id===id);
   if(i>=0)st.picks.splice(i,1);else if(st.picks.length<3)st.picks.push({id,c:''});list();slots();$('msg').textContent='';snap()});
 $('slots').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;st.picks.splice(+b.dataset.rm,1);list();slots();snap()});
-$('slots').addEventListener('input',e=>{const i=e.target.dataset.c;if(i==null)return;st.picks[+i].c=e.target.value;snap()});
-$('nick').addEventListener('input',e=>{st.nick=e.target.value;snap()});
+$('slots').addEventListener('input',e=>{const i=e.target.dataset.c;if(i==null)return;st.picks[+i].c=e.target.value;upSend();snap()});
+$('nick').addEventListener('input',e=>{st.nick=e.target.value;upSend();snap()});
 function addCus(){
   const n=$('cus').value.trim().slice(0,60);if(!n||st.picks.length>=3)return;
   const id=nIdx[norm(n)];
@@ -706,11 +716,10 @@ $('send').addEventListener('click',async()=>{
   if(!ready())return;
   if(Date.now()>=REL){upSend();$('msg').textContent='投票は12月26日 8:00で締め切りました';return}
   const b=$('send');b.disabled=true;$('msg').textContent='送信中…';
-  const body={token,nick:st.nick.trim().slice(0,20),free:st.free.trim().slice(0,300),
-    picks:st.picks.slice(0,3).map(p=>byId[p.id]?{id:p.id,c:String(p.c||'').trim().slice(0,60)}:{id:p.id,n:String(p.n||'').slice(0,60),c:String(p.c||'').trim().slice(0,60)})};
+  const bd=body(),js=JSON.stringify(bd);
   try{
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json());
-    if(r&&r.ok){$('msg').textContent='投票しました！ 締め切りまでは選び直して再投票できます';load()}
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token,...bd})}).then(r=>r.json());
+    if(r&&r.ok){sent=js;ls('sent',js);$('msg').textContent='投票しました！ 締め切りまでは選び直して再投票できます';load()}
     else $('msg').textContent=r&&r.error==='closed'?'投票は締め切られています':'投票できませんでした。もう一度お試しください';
   }catch(err){$('msg').textContent='送信に失敗しました。通信状態を確認してもう一度お試しください'}
   upSend();
@@ -718,9 +727,12 @@ $('send').addEventListener('click',async()=>{
 
 async function boot(){
   if(!ready()){$('dbn').textContent='（設定前）index.html の API に Apps Script のURLを貼ってください';return}
-  api({action:'mine',token}).then(r=>{const v=r&&r.ok&&r.vote;if(!v||st.picks.length)return;
+  api({action:'mine',token}).then(r=>{const v=r&&r.ok&&r.vote;if(!v)return;
+    const mine=JSON.stringify({nick:String(v.nick||''),free:String(v.free||''),picks:(Array.isArray(v.picks)?v.picks:[]).map(p=>p.n?{id:String(p.id),n:String(p.n),c:String(p.c||'')}:{id:canon(String(p.id)),c:String(p.c||'')})});
+    sent=ls('sent')||mine;
+    if(st.picks.length||st.free.trim()){upSend();return}
     st.picks=(Array.isArray(v.picks)?v.picks:[]).filter(p=>info(p)).slice(0,3).map(p=>byId[canon(String(p.id))]?{id:canon(String(p.id)),c:String(p.c||'')}:{id:'c:'+norm(p.n),n:String(p.n).trim().slice(0,60),c:String(p.c||'')});
-    st.nick=String(v.nick||'');$('nick').value=st.nick;st.free=String(v.free||'');$('free').value=st.free;list();slots();snap();$('msg').textContent='前回の投票を読み込みました'}).catch(()=>{});
+    st.nick=String(v.nick||'');$('nick').value=st.nick;st.free=String(v.free||'');$('free').value=st.free;list();slots();snap();sent=JSON.stringify(body());upSend();$('msg').textContent='前回の投票を読み込みました'}).catch(()=>{});
   load();
 }
 
