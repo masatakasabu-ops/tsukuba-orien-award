@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ツクバオリエンアウォード2026</title>
+<meta name="description" content="ツクバオリエンアウォード2026：オリエンテーリング大会の人気投票ページ。ラップセンター掲載の大会一覧から、記憶に残った大会を3つ選び、一言コメントや自由記入を添えて投票する。月ごとの絞り込みと検索ができ、一覧にない大会も名前を入力して選べる。公開後は得票ランキングとみんなのコメントが見られる。オレンジと白のコントロールフラッグ風の配色。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:light-dark(#ffffff,#15110e);--ink:light-dark(#1d1712,#f4ede6);--mut:light-dark(#6d6259,#b3a79c);
+--or:#ee5a12;--orl:light-dark(#fff0e7,#3a2012);--line:light-dark(#eadfd6,#3a302a);--card:light-dark(#fbf7f3,#1f1915);--top:#ee5a12}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{background:var(--top);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.hd{display:flex;align-items:center;gap:18px;padding:22px 16px 0}
+.flag{flex:none;width:58px;height:58px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:900}
+.sub{margin:6px 0 0;font-size:15px;opacity:.92}
+nav{display:flex;gap:4px;padding:18px 16px 0}
+nav button{border:0;background:transparent;color:#fff;padding:12px 20px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700;cursor:pointer;opacity:.85}
+nav button[aria-selected=true]{background:var(--bg);color:var(--or);opacity:1}
+:focus-visible{outline:3px solid #1a5cff;outline-offset:2px}
+main{padding:22px 16px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+.side{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+@media(max-width:860px){.side{position:static}}
+h2{font-size:22px;margin:0 0 4px;line-height:1.2}
+.mut{color:var(--mut);font-size:14px}
+.slot{border:2px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:8px}
+.slot.on{border:2px solid var(--or);background:var(--bg)}
+.sl1{display:flex;gap:10px;align-items:flex-start}
+.no{flex:none;width:30px;height:30px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:900}
+.slot:not(.on) .no{background:var(--line);color:var(--mut)}
+.sn{flex:1;font-weight:700;line-height:1.35}
+.sn small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.x{flex:none;border:0;background:transparent;width:44px;height:44px;margin:-8px -8px 0 0;cursor:pointer;font-size:22px;color:var(--mut)}
+textarea{resize:vertical;line-height:1.5}
+.cadd{display:flex;gap:8px}.cadd input{flex:1}.cadd button{flex:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--or);border:1px solid var(--or);border-radius:6px;padding:0 6px;margin-right:6px}
+input[type=text],input[type=search],textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+label.f{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+.go{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:12px;background:var(--or);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:not-allowed}
+#msg{min-height:1.4em;margin:10px 0 0;font-size:14px;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools input{flex:1 1 220px}
+.sortb{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:700}
+.scroll{overflow-x:auto;display:flex;gap:6px;padding-bottom:6px;margin-bottom:8px;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}
+.chip span{font-weight:400;color:var(--mut);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true] span{color:inherit;opacity:.7}
+.mh{position:sticky;top:0;background:var(--bg);font-weight:900;font-size:18px;padding:14px 0 6px;border-bottom:2px solid var(--ink);z-index:1}
+.ev{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ev .d{flex:none;width:76px;font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+.ev .d b{display:block;color:var(--ink);font-size:17px}
+.ev .n{flex:1;line-height:1.4}
+.ev .n a{color:var(--mut);font-size:13px;margin-left:6px}
+.pick{flex:none;min-width:72px;min-height:44px;border-radius:10px;border:2px solid var(--or);background:var(--bg);color:var(--or);font-weight:900;cursor:pointer}
+.ev.sel{background:var(--orl)}
+.ev.sel .pick{background:var(--or);color:#fff}
+.pick:disabled{border-color:var(--line);color:var(--mut);cursor:not-allowed}
+.empty{padding:30px 0;color:var(--mut)}
+/* ranking */
+.rk{max-width:900px}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 22px}
+.stat div b{display:block;font-size:40px;line-height:1;font-weight:900;color:var(--or)}
+.stat div{font-size:14px;color:var(--mut)}
+.own{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.own button{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.r{border-bottom:1px solid var(--line);padding:14px 0}
+.rt{display:flex;gap:14px;align-items:baseline}
+.rn{flex:none;width:44px;font-size:30px;font-weight:900;line-height:1;color:var(--mut)}
+.r.top .rn{color:var(--or)}
+.rtt{flex:1;font-weight:700;font-size:17px;line-height:1.35}
+.rtt small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.rv{flex:none;font-weight:900;font-size:20px}
+.rv small{font-size:13px;font-weight:400;color:var(--mut)}
+.bar{margin:8px 0 0 58px;height:10px;background:var(--orl);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:5px}
+.cm{margin:10px 0 0 58px;padding:0;list-style:none;display:grid;gap:6px}
+.cm li{background:var(--card);border-radius:10px;padding:8px 12px;font-size:15px}
+.cm.fr{margin-left:0}.cm.fr li{white-space:pre-wrap}
+.cm li span{color:var(--mut);font-size:13px;margin-left:8px}
+@media(max-width:600px){.bar,.cm{margin-left:0}.rn{width:36px;font-size:24px}}
+.lock{padding:40px 20px;text-align:center;background:var(--card);border-radius:16px;border:1px solid var(--line)}
+.lock b{display:block;font-size:22px;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:18px 16px 30px;color:var(--mut);font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="hd">
+   <svg class="flag" viewBox="0 0 60 60" aria-hidden="true"><rect x="2" y="2" width="56" height="56" fill="#fff" rx="3"/><path d="M58 2V58H2Z" fill="#c8430a"/><rect x="2" y="2" width="56" height="56" fill="none" stroke="#fff" stroke-width="3" rx="3"/></svg>
+   <div>
+    <h1>ツクバオリエンアウォード2026</h1>
+    <p class="sub">いちばん心に残った大会を3つ選んで、一言コメントを添えて投票しよう。締め切り・結果発表は12月26日(土) 朝8:00</p>
+   </div>
+  </div>
+  <nav role="tablist">
+   <button role="tab" id="tVote" aria-selected="true">投票する</button>
+   <button role="tab" id="tRank" aria-selected="false">ランキング</button>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="pVote">
+  <div class="grid">
+   <div>
+    <div class="tools">
+     <input type="search" id="q" placeholder="大会名で検索（例：インカレ、全日本、KOLA）" aria-label="大会名で検索">
+     <button class="sortb" id="sort" type="button">古い順</button>
+    </div>
+    <div class="scroll" id="months" aria-label="月で絞り込み"></div>
+    <div id="list"></div>
+   </div>
+   <aside class="side">
+    <h2>あなたの3大会</h2>
+    <div class="mut" id="cnt">一覧から3つ選んでください（0/3）</div>
+    <div id="slots"></div>
+    <label class="f" for="cus">一覧にない大会を追加</label>
+    <div class="cadd"><input type="text" id="cus" maxlength="60" placeholder="大会名を入力（例：〇〇大会2027）"><button type="button" id="cusb" class="sortb">追加</button></div>
+    <label class="f" for="nick">ニックネーム（任意・コメントと一緒に表示）</label>
+    <input type="text" id="nick" maxlength="20" placeholder="空欄なら「匿名」">
+    <label class="f" for="free">自由記入欄（任意）</label>
+    <textarea id="free" maxlength="300" rows="4" placeholder="今年のオリエンテーリングの思い出、来年への期待など何でもどうぞ（300字まで）"></textarea>
+    <button class="go" id="send" type="button" disabled>投票する</button>
+    <p id="msg" role="status"></p>
+    <p class="mut" id="dbn">接続中…</p>
+   </aside>
+  </div>
+ </section>
+
+ <section id="pRank" class="rk" hidden>
+  <h2>みんなが選んだ大会</h2>
+  <div id="rank"><p class="empty">読み込み中…</p></div>
+ </section>
+</main>
+
+<footer class="wrap">大会一覧：ラップセンター（mulka2.com/lapcenter）掲載の2026年1月1日〜12月20日開催分（2026年12月25日時点）。投票締め切り・結果発表は2026年12月26日(土) 朝8:00。一覧にない大会（2027年の大会など）は「一覧にない大会を追加」から名前を入れて投票できます。1人1票（3大会まで）、締め切りまでは同じ端末・ブラウザから何度でも投票し直せます。</footer>
+
+<script>
+{
+const RAW=`2026-01-01|9534|新春KO
+2026-01-03|9535|第41回　KOLA新春オリエンテーリング大会
+2026-01-03|9536|第41回　KOLA新春オリエンテーリング大会ex
+2026-01-04|9537|新年会行田チャレンジ
+2026-01-10|9539|新年練習会2026
+2026-01-10|9541|沖縄オリエンテーリング大会2026Day1
+2026-01-11|9542|2026年1月 JOAフォレスト強化合宿
+2026-01-11|9544|沖縄オリエンテーリング大会2026Day2
+2026-01-12|9545|美唄スキーオリエンテーリング2026
+2026-01-17|9548|スキーオリエンテーリング体験会 IN 飯山 Day1
+2026-01-18|9552|スキーオリエンテーリング体験会 IN 飯山 Day2
+2026-01-18|9554|第23回東京OLクラブベテランズ大会
+2026-01-18|9556|きたひろしまウィンターロゲイニング2026
+2026-01-18|9566|令和7年度和歌山県民オリエンテーリング大会
+2026-01-24|9562|ES関東C冬練 午後の部
+2026-01-24|9563|ES関東C冬練 午前の部
+2026-01-24|9565|スキーO岩手県選手権大会2026
+2026-01-24|9568|第47回（1月度）入間市OLCオリエンテーリング体験会
+2026-01-25|9564|スキーオリエンテーリング初・中級者講習会奥日光2026
+2026-01-31|9570|青年社區定向訓練賽
+2026-01-31|9571|のこいば2025_午前競技
+2026-01-31|9572|ミルフィーユ杯
+2026-01-31|9573|20260131_のこいば2025
+2026-02-01|9575|あいちシニアオリエンテーリング愛好会&ファミリーOLC 岡崎岩津オリエンテーリング大会 (おかざき自然体験の森)
+2026-02-01|9576|令和7年度岡山県民オリエンテーリング大会(由加山)
+2026-02-01|9577|入間市OLC公開練習会
+2026-02-01|9579|千葉OLK大会2026
+2026-02-07|9583|あいな里山公園オリエンテーリング大会
+2026-02-08|9581|第18回全日本オリエンテーリング選手権大会(スプリント競技部門)
+2026-02-14|9594|信濃川河川敷スキーO大会（Day 1）
+2026-02-15|9586|第127回上尾OLC大会in北本高尾
+2026-02-15|9590|三河OLC主管 第32回東海クラブカップリレーオリエンテーリング大会(かさだ広場)
+2026-02-15|9591|2025年度神奈新人運営練大会
+2026-02-15|9592|関東学連団体戦2025
+2026-02-15|9595|20260215-信濃川河川敷大会スキーO大会（Day 2）
+2026-02-21|9596|第29回千葉大大会～午前の部～
+2026-02-21|9597|第48回(2月度) 入間市OLCオリエンテーリング体験会
+2026-02-21|9598|第２９回千葉大大会～午後の部～
+2026-02-21|9599|パークOツアー in 関西2025 滋賀大会
+2026-02-22|9601|第42回京葉OLクラブ大会
+2026-02-22|9604|山賊の嘆き2026
+2026-02-23|9602|石原一門練習会
+2026-02-23|9603|スキーゲームス2026
+2026-02-23|9606|京京立47期新人運営練大会
+2026-02-23|9607|スキーゲームス2026　午後の部
+2026-02-25|9608|Ski-O Public Race i Rusutsu Resort Amusement Park
+2026-02-26|9609|Ski-O Public Race in Rusutsu Resort Amusement Park 2/26
+2026-02-28|9614|パークOツアーin関西2025　大阪大会
+2026-02-28|9616|全日本スキーオリエンテーリング選手権大会　スプリント
+2026-03-01|9617|第28回クラブ対抗リレー
+2026-03-01|9619|奥武蔵マウンテンオリエンテーリング2026
+2026-03-02|9628|WSOC2026 Sprint
+2026-03-03|9629|WSOC2026 Pursuit
+2026-03-05|9630|WSOC2026 Middle distance
+2026-03-06|9631|WSOC2026 Sprint relay
+2026-03-07|9632|第15回全日本スキーOミドル
+2026-03-07|9633|2026インカレミドル対策練
+2026-03-07|9635|練馬OLC (東大OLK合同) インカレ直前練習会
+2026-03-08|9639|千葉大OLC春インカレ対策練
+2026-03-08|9640|令和7年度岡山県民パークOオリエンテーリング大会（吉備中央公園）
+2026-03-11|9642|第7回丸田一門練（北大春合宿）Day1
+2026-03-12|9643|第7回丸田一門練（北大春合宿）Day2
+2026-03-14|9644|2025年度日本学生オリエンテーリング選手権大会ミドル・ディスタンス競技部門
+2026-03-14|9645|2025年度滋賀県高体連登山部リーダー講習会
+2026-03-14|9646|第52回(26年3月度) 入間市ｵﾘｴﾝﾃｰﾘﾝｸﾞ体験会
+2026-03-14|9652|スキーオリエンテーリング体験会　in　ハチ高原
+2026-03-15|9647|2025年度日本学生オリエンテーリング選手権大会リレー競技部門
+2026-03-15|9648|新北投大屯定向賽
+2026-03-15|9649|第３４回高崎オリエンテーリング大会
+2026-03-16|9651|ICMR2025講習会
+2026-03-20|9656|小豆島大会Day1
+2026-03-21|9658|小豆島大会Day2
+2026-03-22|9657|飯豊スキーオリエンテーリング体験会
+2026-03-22|9659|第128回上尾OLC大会in上尾の森　昼の部
+2026-03-22|9661|2026春の里山OL体験会及び併設練習会
+2026-03-22|9662|3月練習会2026
+2026-03-22|9664|第128回上尾OLC大会in上尾の森　夜の部
+2026-03-22|9665|第5回西田町ひょっとこロゲイニング大会
+2026-03-24|9666|田中一門練
+2026-03-25|9668|大阪シニア自然カレッジ2025年度
+2026-03-28|9673|第45回筑波大学オリエンテーリング大会 Day1
+2026-03-29|9674|第45回筑波大学オリエンテーリング大会 Day2
+2026-03-29|9676|めえめえ練習会
+2026-03-29|9678|閑谷マウンテンマラソン2026
+2026-04-04|9688|JOA強化合宿(2026年4月）DAY 1
+2026-04-05|9685|第３回信濃川河川敷オリエンテーリング大会
+2026-04-05|9690|JOA強化合宿（2026年4月）DAY 2
+2026-04-05|9691|牛久運動公園大会2026
+2026-04-05|9692|あいちシニアオリエンテーリング愛好会&ファミリーOLC 道根往還トレーニング会 (岡崎中央総合公園健康の森)
+2026-04-11|9696|横浜OLクラブ 26年4月練習会
+2026-04-11|9701|富士山麓大会Maze-O
+2026-04-12|9699|富士山麓オリエンテーリング大会
+2026-04-18|9703|奥三河マウンテンO_SCORE
+2026-04-18|9704|ES関東体験会
+2026-04-18|9706|白石島八十八ヶ所巡礼オリエンテーリング2026
+2026-04-18|9707|奥三河マウンテンO_Orienteering
+2026-04-18|9708|第53回(26年4月度) 入間市ｵﾘｴﾝﾃｰﾘﾝｸﾞ体験会
+2026-04-18|9710|練馬春の新歓練習会
+2026-04-18|9717|春のいばらきオリエンテーリング体験会day1
+2026-04-19|9713|令和8年度岡山県笠岡市オリエンテーリング大会
+2026-04-19|9714|43JC
+2026-04-19|9716|春のいばらきオリエンテーリング体験会day2
+2026-04-25|9719|JOA AM Training in Taiwan
+2026-04-25|9724|JOA PM Training in Taiwan
+2026-04-25|9726|大阪OLC春の練習会
+2026-04-25|9737|大師公園オリエンテーリング体験会
+2026-04-26|9727|260426_東山MO
+2026-04-26|9728|南港花園定向訓練賽
+2026-04-26|9729|MTB-O 2026世界選手権大会日本代表選考会
+2026-04-26|9730|第22回 茶の里いるまオリエンテーリング大会
+2026-04-29|9738|筑波大50期潮風薫る鹿島灘スプリント練習会
+2026-04-29|9740|愛知県競技力向上事業0429
+2026-05-02|9741|JOAトレーニング
+2026-05-02|9765|ドーリンゲン2026 Day1
+2026-05-03|9745|第31回根の上高原つつじまつりオリエンテーリング大会
+2026-05-03|9759|ドーリンゲン2026 Day2
+2026-05-04|9751|JOA_GW合宿_Day1
+2026-05-05|9752|第129回上尾OLC大会(ノックアウトスプリント)
+2026-05-05|9754|JOA_GW合宿_Day2
+2026-05-05|9755|ドーリンゲン2026 Day3
+2026-05-06|9756|ES関東C日本代表壮行会
+2026-05-09|9762|ES関東Cvsトータス対抗戦 Day1
+2026-05-09|9763|第3回長岡OLC大会兼2026年度新潟県オリエンテーリング協会杯
+2026-05-10|9767|2026年度第一回関西学連定例戦
+2026-05-10|9768|ぎふスポーツフェア2026 チャレンジ・オリエンテーリング (岐阜メモリアルセンター)
+2026-05-10|9769|ロング対策合同練習会（兼 ES関東Cvsトータス対抗戦 Day2）
+2026-05-10|9770|2026年度第一回関西学連定例戦-午後の部-
+2026-05-10|9773|令和８年度山口県オリエンテーリング大会兼光市民オリエンテーリング大会
+2026-05-16|9775|富山オリエンテーリング大会Day1スプリント
+2026-05-16|9776|第54回(26年5月度) 入間市オリエンテーリングﾞ体験会
+2026-05-16|9777|富山オリエンテーリング大会Day1マススタート
+2026-05-16|9778|MTBO日本代表選考会in根の上 day1 sprint
+2026-05-17|9780|偕楽園公園オリエンテーリング大会2026
+2026-05-17|9781|岡崎OL協会 第24回岡崎市民オリエンテーリング大会 (岡崎中央総合公園)
+2026-05-17|9782|政大定向訓練賽
+2026-05-17|9783|MTBO日本代表選考会in根の上 day2 middle
+2026-05-17|9784|富山オリエンテーリング大会Day2マススタート
+2026-05-17|9785|富山オリエンテーリング大会Day2スプリント兼代表選考会
+2026-05-17|9786|入間市OLCジュニア強化練習会
+2026-05-17|9788|令和8年度北九州オリエンテーリング大会
+2026-05-17|9789|Park-O Tour Hokkaido 2026 第１戦
+2026-05-23|9793|奥三河ほうらいせん2days2026 Day1
+2026-05-23|9794|KOLA新歓スプリント2026
+2026-05-23|9796|ナヴィゲーションアスリート合宿 1日目
+2026-05-24|9795|第38回埼玉県民オリエンテーリング大会
+2026-05-24|9799|奇岩定向訓練賽
+2026-05-24|9800|奥三河ほうらいせん2days2026 Day2
+2026-05-24|9804|第５３回太田市民オリエンテーリング大会（グループの部）
+2026-05-24|9805|第５３回太田市民オリエンテーリング大会（個人の部）
+2026-05-24|9806|第26回あけぼの・あかつき杯 兼 山本・佐藤・堀田・及川・小野塚壮行会
+2026-05-24|9807|ナヴィゲーションアスリート合宿 2日目
+2026-05-30|9813|京都OLC新歓練習会兼壮行会
+2026-05-30|9818|第10回若桐杯/山本美沙壮行会
+2026-05-30|9819|長岡OLC５月６月練習会①
+2026-05-30|9823|20260530 MTBOイベント 東青山四季のさと スプリント
+2026-05-31|9820|北大春合宿　リレー
+2026-05-31|9821|第14回ウェルカムリレー
+2026-05-31|9822|第45回早大OC大会
+2026-05-31|9824|20260531 MTBOイベント東青山四季のさと ミドル
+2026-05-31|9826|北信越デフオリエンテーリング大会兼福井市民スポーツ大会
+2026-06-06|9827|第30回千葉大学オリエンテーリング大会
+2026-06-06|9828|JOA強化合宿（Day 1）
+2026-06-06|9829|長岡OLC５月６月練習会②
+2026-06-07|9830|名古屋パークO
+2026-06-07|9831|御宿町スプリント大会
+2026-06-07|9832|第25回あだたら高原大会ポイント
+2026-06-07|9833|第25回あだたら高原大会スコアロゲイニング
+2026-06-07|9834|JOA強化合宿（DAY 2)
+2026-06-07|9835|中田島パークオリエンテーリング
+2026-06-07|9840|みやこOLC初夏の祇園ミドル(京都市民オリエンテーリング大会)
+2026-06-07|9841|小松市民大会OL競技2026
+2026-06-13|9843|長岡OLC５月６月練習会③
+2026-06-13|9844|東吳夜間雙人接力賽
+2026-06-13|9845|第48回東大OLK大会前日大会
+2026-06-14|9846|広島県MiniO
+2026-06-14|9847|第48回東大OLK大会
+2026-06-18|9850|静大OLC2026/6/18スプセレ対策練習
+2026-06-20|9851|第17回さくらんぼ大会 ミドル
+2026-06-20|9852|20260620-関西・東海・中九四スプリントセレクション2026
+2026-06-20|9854|長岡OLC５月６月練習会④
+2026-06-20|9855|第17回さくらんぼ大会 ナイトスプリント
+2026-06-20|9857|関東合同 ロングセレ対策練
+2026-06-21|9858|第17回さくらんぼ大会 スプリント
+2026-06-21|9859|第17回さくらんぼ大会 スプリントリレー
+2026-06-21|9860|朱雀OK 平岡&二俣 WOC壮行会　午前の部
+2026-06-21|9861|ペアO2026
+2026-06-21|9862|summerO2026
+2026-06-21|9864|O-Triple Sprint 川口運動公園
+2026-06-21|9865|O-Triple Micro 川口運動公園
+2026-06-21|9868|朱雀OK 平岡&二俣 WOC壮行会　午後の部
+2026-06-27|9871|2026年度北東スプリントセレクション
+2026-06-27|9876|近藤落合嶋岡加納野本壮行会
+2026-06-28|9874|2026年度西日本地区ロングセレ
+2026-06-28|9875|（令和８年度）第69回金沢市民スポーツ大会オリエンテーリング競技
+2026-06-28|9878|日本学生オリエンテーリング選手権大会ロング・ディスタンス競技部門関東・北東・北信越地区代表選考会兼全国中学校高等学校オリエンテーリング選手権大会東日本地域選考会
+2026-07-04|9879|霧ヶ峰ミドルオリエンテーリング大会 2026
+2026-07-04|9880|霧ヶ峰ナイトオリエンテーリング練習会2026
+2026-07-05|9881|20260705 - Park-O Tour Hokkaido 2026 第2戦
+2026-07-05|9882|霧ヶ峰ロゲイニング2026
+2026-07-05|9884|OLT7月練習会
+2026-07-05|9885|（令和８年度）第78回石川県民スポーツ大会オリエンテーリング競技
+2026-07-09|9896|定例練習20260709
+2026-07-11|9895|WMG/WMOC2027リハーサル2日間大会 DAY1
+2026-07-11|9901|東大OLK夏場所一日目
+2026-07-12|9899|WMG/WMOC2027リハーサル2日間大会 DAY2
+2026-07-12|9902|第79回福島県総合スポーツ大会
+2026-07-12|9903|第79回福島県総合スポーツ大会スコア
+2026-07-12|9908|とちトレ#8
+2026-07-17|9910|静岡OLCナイトオリエンテーリング練習会
+2026-07-18|9911|橋本・野村壮行会
+2026-07-18|9913|第55回(26年度7月度) 入間市オリエンテーリング体験会
+2026-07-18|9914|東大OLK夏場所二日目
+2026-07-19|9917|岩手オリエンテーリング大会2026Day1ミドル
+2026-07-20|9919|岩手オリエンテーリング大会2026Day2ミドル
+2026-07-20|9921|ES関東CWUCO＆AsJWOC日本代表選手壮行会（第２弾）
+2026-07-25|9923|東大OLK夏場所3日目
+2026-07-25|9926|入間市OLC夏合宿Day1
+2026-07-26|9927|スプセレ対策練
+2026-07-26|9928|入間市OLC夏合宿 Day2
+2026-08-02|9936|KOSC2026 トレーニングイベント in 筑波大学キャンパス
+2026-08-02|9937|トータス夏のジュニア合宿2026Day1
+2026-08-03|9941|トータス夏のジュニア合宿2026Day2
+2026-08-08|9950|KOLAたそがれ2026
+2026-08-09|9952|静大OLC・関東学連合同練習会
+2026-08-09|9958|WMOC 2026 Sprint Final
+2026-08-12|9960|WMOC 2026 Middle Final
+2026-08-14|9961|広島県ジュニア強化練習会
+2026-08-14|9962|2026OC夏合宿-Day1
+2026-08-14|9963|WMOC 2026 Long Final
+2026-08-15|9965|小豆島合宿2026
+2026-08-15|9971|夏のOC杯＆Queen's杯 2026
+2026-08-16|9967|北信越スプリントセレクション2026
+2026-08-16|9969|夏場所千秋楽
+2026-08-22|9973|第56回(26年度8月度)入間市オリエンテーリング体験会
+2026-08-22|9974|第40回全国中学校高等学校オリエンテーリング選手権大会 個人競技
+2026-08-23|9976|第40回全国中学校高等学校オリエンテーリング選手権大会 団体競技
+2026-08-29|9981|CC7前日モデルイベント
+2026-08-29|9982|CC7前日星空ナイトOリベンジ
+2026-08-30|9983|山川メモリアル クラブカップ7人リレー2026
+2026-09-05|9985|第20回名椙大会Day1
+2026-09-05|9989|朝霧マウンテンオリエンテーリング2026　１日目
+2026-09-06|9988|朝霧マウンテンオリエンテーリング2026　２日目
+2026-09-06|9990|第20回名椙大会Day2
+2026-09-09|9991|2026年度関東学連新人戦
+2026-09-12|9994|20260912夏の東海学連定例戦
+2026-09-12|9997|第48回北大大会Day１　フォレスト
+2026-09-12|10000|令和８年度岡山県民パークオリエンテーリング大会（福田公園）
+2026-09-13|10002|2026年洞峰公園大会
+2026-09-13|10004|第48回北大大会DAY2
+2026-09-13|10005|第48回北大大会エクストラレース
+2026-09-18|10015|屋敷一門練
+2026-09-19|10017|上尾OLC 50周年大会 Day1
+2026-09-20|10019|白川ダム湖岸公園 オリエンテーリング体験会
+2026-09-20|10020|上尾OLC 50周年大会 Day2
+2026-09-20|10021|第20回　岩県大会
+2026-09-21|10026|上尾OLC 50周年大会 Day3
+2026-09-22|10016|第14回東京科学大スプリント　午後の部(団体競技)
+2026-09-22|10027|第14回科学大スプリント　午前の部(個人競技)
+2026-09-23|10029|第46回筑波大学オリエンテーリング大会
+2026-09-23|10039|令和8年度　パーマネントコース体験会
+2026-09-26|10031|ブランシュたかやまオリエンテーリング2026
+2026-09-26|10032|長岡OLC９月10月練習会①
+2026-09-26|10034|北海道アウトドアフェスティバル　ロゲイニング
+2026-09-27|10036|第47回早大OC大会
+2026-09-29|10035|飯能マウンテンオリエンテーリング2026
+2026-10-03|10041|東庄県民の森スプリント
+2026-10-03|10042|第31回京京立大会 Day1
+2026-10-03|10044|長岡ＯＬＣ9月10月練習会②
+2026-10-04|10046|STI2026
+2026-10-04|10047|第２回　ふくしま信夫山ロゲイニング
+2026-10-04|10048|第31回京京立大会 Day2
+2026-10-08|10054|静大スプリント練習会
+2026-10-10|10056|長岡ＯＬＣ9月10月練習会③
+2026-10-10|10057|トータス50周年記念大会 Day1 富士天神山ミドル
+2026-10-10|10058|北陸パークOL大会2026
+2026-10-11|10059|トータス50周年記念大会 Day2 本栖湖ミドル
+2026-10-11|10060|第５３回（令和８年度）健民オリエンテーリング大会
+2026-10-11|10061|ムラスプinトータス大会 インドアチャレンジ
+2026-10-12|10062|トータス50周年記念大会 Day3 本栖湖ロング
+2026-10-12|10063|（令和８年度）白山交流兼パークオリエンテーリング大会
+2026-10-17|10066|長岡OLC10月11月練習会①
+2026-10-17|10067|ICS対策練
+2026-10-17|10068|渡邉一門練
+2026-10-17|10069|第57回(26年度8月度)入間市オリエンテーリング体験会
+2026-10-17|10071|JOA強化合宿Day1
+2026-10-17|10073|全日本リレー練習会
+2026-10-17|10080|井川マウンテンマラソン2026
+2026-10-17|10098|第131回上尾OLC大会inしらこばと
+2026-10-18|10075|インカレロング合同対策練
+2026-10-18|10077|JOA強化合宿Day2
+2026-10-18|10078|羊蹄山麓100kウルトラオリエンテーリング2026
+2026-10-18|10079|高遠金沢マウンテンオリエンテーリング大会
+2026-10-18|10081|パークOin関西 京都大会 兼 京都市民総体
+2026-10-24|10086|Park-O Tour Hokkaido 2026 第3戦
+2026-10-24|10087|Park-O Tour HOKKAIDO 2026 第３戦 計量O
+2026-10-24|10088|2026年度日本学生オリエンテーリング選手権大会スプリント競技部門
+2026-10-25|10089|關渡訓練賽
+2026-10-25|10090|きたさっぽろロゲイニング2026
+2026-10-25|10091|2026年度日本学生オリエンテーリング選手権大会ロング競技部門
+2026-10-31|10092|第15回全日本オリエンテーリング選手権大会(ミドル・ディスタンス競技部門)
+2026-11-01|10093|第53回全日本オリエンテーリング選手権大会(ロング・ディスタンス競技部門)
+2026-11-01|10094|全日本ロング・チャレンジフィールド体験会
+2026-11-03|10097|2026_11_03_愛知県競技力向上事業
+2026-11-07|10099|北大OLC大将杯Day1
+2026-11-08|10103|水戸森林公園オリエンテーリング大会２０２６
+2026-11-08|10104|第５３回前橋オリエンテーリング大会
+2026-11-08|10105|第53回前橋オリエンテーリング大会(グループ)
+2026-11-08|10106|北大OLC大将杯Day2
+2026-11-08|10107|2026秋の里山OL体験会及び併設練習会
+2026-11-08|10110|北大OLC大将杯Day2_リレー
+2026-11-08|10111|京京立リレー練習会
+2026-11-08|10112|第４０回新大大会
+2026-11-14|10116|男鹿オリエンテーリング大会
+2026-11-14|10117|柴田一門練習会day1
+2026-11-14|10119|20261114 天母蘭雅訓練賽
+2026-11-15|10113|第35回 (2026年度) 全日本リレー
+2026-11-15|10122|柴田一門練習会day2
+2026-11-21|10124|第49回東北大大会前日大会<午前の部>
+2026-11-21|10125|第49回東北大大会前日大会<午後の部>
+2026-11-21|10126|第58回(26年度11月度)入間市オリエンテーリング体験会
+2026-11-21|10127|第８回丸田一門練習会
+2026-11-22|10128|令和８年度岡山県民オリエンテーリング大会兼新見市民オリエンテーリング大会
+2026-11-22|10130|東青山ミドル練習会
+2026-11-22|10132|スコラナイト０
+2026-11-23|10134|秋保スプリントオリエンテーリング大会2026
+2026-11-23|10135|上帝釈デイ大会
+2026-11-23|10139|第63回オリエンテーリング二本松大会
+2026-11-23|10140|夏合宿代替練習会
+2026-11-29|10131|第9回ジオパーク伊豆大島オリエンテーリング大会
+2026-12-05|10143|西日本ミドルセレクション
+2026-12-06|10145|みえスポーツフェスティバル2026 オリエンテーリング (伊勢治田)
+2026-12-06|10147|第64回北九州市民スポーツ大会 オリエンテーリング大会
+2026-12-06|10148|城沼総合運動公園オリエンテーリング大会
+2026-12-12|10152|関東ミドルセレ対策練2026
+2026-12-12|10154|希望ヶ丘「超・隣ポ」練習会
+2026-12-12|10156|魔神仔10周年Indoor-O
+2026-12-13|10138|第43回ウェスタンカップリレー大会
+2026-12-13|10157|魔神仔10周年
+2026-12-13|10158|岩国市民オリエンテーリング大会
+2026-12-19|10167|木柵公園街區定向賽
+2026-12-19|10168|第38回都民スポレクふれあい大会
+2026-12-19|10169|杉中一門練
+2026-12-19|10172|2027スキーオリエンテーリング北海道選手権大会スプリント
+2026-12-19|10173|第59回(26年度12月度)入間市オリエンテーリング体験会
+2026-12-20|10174|西尾八ツ面(にしおやつおもて)オリエンテーリング大会 (岡ノ山 遊ぼっ茶広場)
+2026-12-20|10175|2027スキーオリエンテーリング北海道選手権大会ミドルディスタンス
+2026-12-20|10176|室積商店会ロゲイニング大会
+2026-12-20|10178|2026年度関西学連第二回定例戦
+2026-12-20|10182|2026年度関東・北東ミドルセレ`;
+
+// スキーOと練習会・合宿・講習会などは一覧から外す
+const SKI=/スキー|Ski-O|WSOC/i;
+const PRAC=/練習|練(?!大会)|対策|一門|合宿|トレーニング|Training|講習会|強化|競技力向上/i;
+const EV0=RAW.trim().split('\n').map(l=>{const [d,id,n]=l.split('|');return {d,id,n}}).filter(e=>!SKI.test(e.n)&&!PRAC.test(e.n));
+// 複数日・複数レースの大会は1つにまとめる（前日大会は別の大会として残す）
+const GROUPS=[
+['第41回 KOLA新春オリエンテーリング大会',[9535,9536]],
+['沖縄オリエンテーリング大会2026',[9541,9544]],
+['のこいば2025',[9571,9573]],
+['第29回千葉大大会',[9596,9598]],
+['小豆島大会',[9656,9658]],
+['第128回上尾OLC大会in上尾の森',[9659,9664]],
+['第45回筑波大学オリエンテーリング大会',[9673,9674]],
+['富士山麓オリエンテーリング大会',[9701,9699]],
+['奥三河マウンテンO',[9703,9707]],
+['春のいばらきオリエンテーリング体験会',[9717,9716]],
+['ドーリンゲン2026',[9765,9759,9755]],
+['2026年度第一回関西学連定例戦',[9767,9770]],
+['富山オリエンテーリング大会',[9775,9777,9784,9785]],
+['MTBO日本代表選考会in根の上',[9778,9783]],
+['奥三河ほうらいせん2days2026',[9793,9800]],
+['第53回太田市民オリエンテーリング大会',[9804,9805]],
+['MTBOイベント 東青山四季のさと',[9823,9824]],
+['第25回あだたら高原大会',[9832,9833]],
+['第17回さくらんぼ大会',[9851,9855,9858,9859]],
+['朱雀OK 平岡&二俣 WOC壮行会',[9860,9868]],
+['O-Triple 川口運動公園',[9864,9865]],
+['WMG/WMOC2027リハーサル2日間大会',[9895,9899]],
+['東大OLK夏場所',[9901,9914,9923,9969]],
+['第79回福島県総合スポーツ大会',[9902,9903]],
+['岩手オリエンテーリング大会2026',[9917,9919]],
+['WMOC 2026',[9958,9960,9963]],
+['第20回名椙大会',[9985,9990]],
+['朝霧マウンテンオリエンテーリング2026',[9989,9988]],
+['第48回北大大会',[9997,10004,10005]],
+['上尾OLC 50周年大会',[10017,10020,10026]],
+['第14回東京科学大スプリント',[10027,10016]],
+['第31回京京立大会',[10042,10048]],
+['トータス50周年記念大会',[10057,10059,10062]],
+['Park-O Tour Hokkaido 2026 第3戦',[10086,10087]],
+['北大OLC大将杯',[10099,10106,10110]],
+['第53回前橋オリエンテーリング大会',[10104,10105]],
+['第49回東北大大会前日大会',[10124,10125]],
+['魔神仔10周年',[10156,10157]],
+['2025年度日本学生オリエンテーリング選手権大会（ミドル・リレー）',[9644,9647]],
+['2026年度日本学生オリエンテーリング選手権大会（スプリント・ロング）',[10088,10091]],
+['全日本オリエンテーリング選手権大会（ミドル・ロング）',[10092,10093]],
+];
+const raw=Object.fromEntries(EV0.map(e=>[e.id,e]));
+const ALIAS={},EV=[];
+const gOf={};GROUPS.forEach(g=>g[1].forEach(i=>gOf[i]=g));
+for(const e of EV0){
+  const g=gOf[e.id];
+  if(!g){EV.push({...e,d2:e.d,m:e.d.slice(0,7),links:[e.id]});continue}
+  const k=String(g[1][0]);ALIAS[e.id]=k;
+  if(EV.some(x=>x.id===k))continue;
+  const ms=g[1].map(String).filter(i=>raw[i]).sort((a,b)=>raw[a].d<raw[b].d?-1:raw[a].d>raw[b].d?1:0);
+  EV.push({id:k,n:g[0],d:raw[ms[0]].d,d2:raw[ms[ms.length-1]].d,m:raw[ms[0]].d.slice(0,7),links:ms});
+}
+const byId=Object.fromEntries(EV.map(e=>[e.id,e]));
+const canon=id=>ALIAS[id]||id;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD='日月火水木金土';
+const md=d=>{const [y,m,dd]=d.split('-').map(Number);return {y,m,dd,w:WD[new Date(y,m-1,dd).getDay()]}};
+const ML=m=>{const [y,mm]=m.split('-');return `${y}年${+mm}月`};
+const range=e=>{const a=md(e.d);if(e.d2===e.d)return `${a.m}/${a.dd}`;const b=md(e.d2);return `${a.m}/${a.dd}–${b.m!==a.m?b.m+'/':''}${b.dd}`};
+const dlong=e=>{const a=md(e.d);if(e.d2===e.d)return `${a.y}/${a.m}/${a.dd}(${a.w})`;const b=md(e.d2);return `${a.y}/${a.m}/${a.dd}(${a.w})〜${b.m!==a.m?b.m+'/':''}${b.dd}(${b.w})`};
+// 一覧外の大会：名前を正規化して同じ大会をまとめる（一覧の大会名と一致すればそちらに合算）
+const norm=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
+const nIdx=Object.fromEntries(EV0.map(e=>[norm(e.n),canon(e.id)]).concat(EV.map(e=>[norm(e.n),e.id])));
+const keyOf=p=>{const id=canon(String(p?.id??''));if(byId[id])return id;const n=String(p?.n??'').trim().slice(0,60);if(!n)return null;return nIdx[norm(n)]||'c:'+norm(n)};
+const info=p=>{const id=canon(String(p?.id??''));if(byId[id]){const e=byId[id];return {n:e.n,sub:dlong(e),d:e.d,c:0}}
+  const n=String(p?.n??'').trim().slice(0,60);return n?{n,sub:'一覧外の大会',d:'9999',c:1}:null};
+
+let st={picks:[],nick:'',free:'',month:'all',q:'',asc:true,tab:'vote'};
+// ▼ Google Apps Script の「ウェブアプリURL」をここに貼る
+const API='https://script.google.com/macros/s/AKfycbwgv9m7pkpCsr0AxeQu5grW4keTa9O2SaBoATRoCbj9WEwDg1-cE77h0VJ2ENDYnPlgng/exec';
+// 締め切り・結果発表：2026年12月26日 8:00（日本時間）= 12月25日 23:00 UTC（サーバー側でも同じ時刻で判定）
+const REL=Date.UTC(2026,11,25,23,0,0);
+const ADMIN=new URLSearchParams(location.search).get('admin')||'';
+const LS='toa2026';
+let owner=false,votes=null,srvN=0,open=false,dbReady=false,token='';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(LS+k);localStorage.setItem(LS+k,v)}catch(e){return null}}
+token=ls('token');
+if(!token||!/^[a-z0-9]{24}$/.test(token)){token=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');ls('token',token)}
+setInterval(()=>{upSend();if(Date.now()>=REL&&!open)load();if(!$('pRank').hidden&&!document.activeElement?.closest?.('#rank'))rank()},30000);
+setInterval(()=>{if(!$('pRank').hidden)load()},60000);
+
+function months(){
+  const c={};EV.forEach(e=>c[e.m]=(c[e.m]||0)+1);
+  const ks=Object.keys(c).sort();
+  $('months').innerHTML=[`<button class="chip" data-m="all" aria-pressed="${st.month==='all'}">すべて<span>${EV.length}</span></button>`]
+   .concat(ks.map(k=>`<button class="chip" data-m="${k}" aria-pressed="${st.month===k}">${ML(k)}<span>${c[k]}</span></button>`)).join('');
+}
+function list(){
+  const q=st.q.trim().toLowerCase();
+  let es=EV.filter(e=>(st.month==='all'||e.m===st.month)&&(!q||e.n.toLowerCase().includes(q)));
+  es.sort((a,b)=>(a.d<b.d?-1:a.d>b.d?1:+a.id-+b.id)*(st.asc?1:-1));
+  if(!es.length){$('list').innerHTML='<p class="empty">該当する大会がありません</p>';return}
+  const full=st.picks.length>=3;let cur='',h='';
+  for(const e of es){
+    if(e.m!==cur){cur=e.m;h+=`<div class="mh">${ML(e.m)}</div>`}
+    const t=md(e.d),sel=st.picks.some(p=>p.id===e.id),L=e.links.length;
+    const lk=e.links.map((id,i)=>`<a href="https://mulka2.com/lapcenter/index.jsp?event=${id}" target="_blank" rel="noopener">${L>1?'ラップ'+(i+1):'ラップ'}</a>`).join('');
+    h+=`<div class="ev${sel?' sel':''}"><div class="d"><b>${range(e)}</b>(${t.w})</div><div class="n">${esc(e.n)}${L>1?`<span class="tag" style="margin-left:6px">${L}レース</span>`:''}${lk}</div><button class="pick" data-id="${e.id}" ${!sel&&full?'disabled':''} aria-pressed="${sel}">${sel?'選択中':'選ぶ'}</button></div>`;
+  }
+  $('list').innerHTML=h;
+}
+function slots(){
+  let h='';
+  for(let i=0;i<3;i++){
+    const p=st.picks[i],e=p&&info(p);
+    if(e){
+      h+=`<div class="slot on"><div class="sl1"><div class="no">${i+1}</div><div class="sn">${esc(e.n)}<small>${esc(e.sub)}</small></div><button class="x" data-rm="${i}" aria-label="選択を外す">×</button></div><input type="text" id="c${i}" data-c="${i}" maxlength="60" placeholder="一言コメント（任意・60字まで）" value="${esc(p.c)}"></div>`;
+    }else h+=`<div class="slot"><div class="sl1"><div class="no">${i+1}</div><div class="sn mut">未選択</div></div></div>`;
+  }
+  $('slots').innerHTML=h;
+  $('cnt').textContent=st.picks.length>=3?'3つ選びました。コメントを書いて投票しよう':`一覧から3つ選んでください（${st.picks.length}/3）`;
+  $('cus').disabled=$('cusb').disabled=st.picks.length>=3;
+  upSend();
+}
+function upSend(){const end=Date.now()>=REL;$('send').disabled=end||!dbReady||(!st.picks.length&&!st.free.trim());$('send').textContent=end?'投票は締め切りました':'投票する'}
+function snap(){ls('draft',JSON.stringify(st))}
+
+function rank(){
+  const box=$('rank');
+  if(!dbReady){box.innerHTML='<p class="empty">読み込み中…</p>';return}
+  const cnt={},cms={},frees=[],nm={};let n=0;
+  for(const v of votes||[]){
+    if(!v)continue;
+    const fr=String(v.free??'').trim().slice(0,300);
+    if(fr)frees.push({c:fr,nk:String(v.nick??'').trim().slice(0,20)||'匿名'});
+    if(!Array.isArray(v.picks))continue;
+    const seen=new Set();let any=false;
+    for(const p of v.picks.slice(0,3)){
+      const id=keyOf(p);if(!id||seen.has(id))continue;seen.add(id);any=true;
+      if(!nm[id])nm[id]=byId[id]?info({id}):info({n:p.n});
+      cnt[id]=(cnt[id]||0)+1;
+      const c=String(p.c??'').trim().slice(0,60);
+      if(c)(cms[id]=cms[id]||[]).push({c,nk:String(v.nick??'').trim().slice(0,20)||'匿名'});
+    }
+    if(any)n++;
+  }
+  const rows=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||(nm[a].d<nm[b].d?-1:1));
+  let h=`<div class="stat"><div><b>${votes?n:srvN}</b>人が投票</div>${votes?`<div><b>${rows.length}</b>大会に票</div>`:''}</div>`;
+  const isOpen=open;
+  if(owner&&!open)h+=`<div class="own"><span><b>管理者プレビュー</b>：結果は12月26日(土) 8:00に自動で公開されます。いまは管理者URLで開いた人だけが見られます</span></div>`;
+  if(!isOpen&&!owner){const ms=REL-Date.now(),hh=Math.floor(ms/36e5),mm=Math.floor(ms%36e5/6e4);
+    box.innerHTML=h+`<div class="lock"><b>結果発表は 12月26日(土) 朝8:00</b><span class="mut">あと${hh?hh+'時間':''}${mm}分。発表と同時に、ランキングとみんなのコメントがここに表示されます</span></div>`;return}
+  const fh=frees.length?`<h2 style="margin-top:36px">自由記入</h2><ul class="cm fr">${frees.map(x=>`<li>${esc(x.c)}<span>— ${esc(x.nk)}</span></li>`).join('')}</ul>`:'';
+  if(!rows.length){box.innerHTML=h+'<p class="empty">まだ大会への投票がありません</p>'+fh;return}
+  const max=cnt[rows[0]];let r=0,prev=-1;
+  rows.forEach((id,i)=>{
+    if(cnt[id]!==prev){r=i+1;prev=cnt[id]}
+    const e=nm[id];
+    h+=`<div class="r${r<=3?' top':''}"><div class="rt"><div class="rn">${r}</div><div class="rtt">${esc(e.n)}<small>${e.c?'<span class="tag">一覧外</span>':''}${esc(e.c?'投票者が追加した大会':e.sub)}</small></div><div class="rv">${cnt[id]}<small> 票</small></div></div><div class="bar"><i style="width:${(cnt[id]/max*100).toFixed(1)}%"></i></div>${cms[id]?'<ul class="cm">'+cms[id].map(x=>`<li>${esc(x.c)}<span>— ${esc(x.nk)}</span></li>`).join('')+'</ul>':''}</div>`;
+  });
+  box.innerHTML=h+fh;
+}
+function tab(t){
+  st.tab=t;$('tVote').setAttribute('aria-selected',t==='vote');$('tRank').setAttribute('aria-selected',t==='rank');
+  $('pVote').hidden=t!=='vote';$('pRank').hidden=t!=='rank';rank();snap();
+}
+function all(){months();list();slots();$('nick').value=st.nick;$('free').value=st.free||'';$('q').value=st.q;$('sort').textContent=st.asc?'古い順':'新しい順';tab(st.tab)}
+
+$('months').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;st.month=b.dataset.m;months();list();snap()});
+$('q').addEventListener('input',e=>{st.q=e.target.value;list();snap()});
+$('sort').addEventListener('click',()=>{st.asc=!st.asc;$('sort').textContent=st.asc?'古い順':'新しい順';list();snap()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id,i=st.picks.findIndex(p=>p.id===id);
+  if(i>=0)st.picks.splice(i,1);else if(st.picks.length<3)st.picks.push({id,c:''});list();slots();$('msg').textContent='';snap()});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;st.picks.splice(+b.dataset.rm,1);list();slots();snap()});
+$('slots').addEventListener('input',e=>{const i=e.target.dataset.c;if(i==null)return;st.picks[+i].c=e.target.value;snap()});
+$('nick').addEventListener('input',e=>{st.nick=e.target.value;snap()});
+function addCus(){
+  const n=$('cus').value.trim().slice(0,60);if(!n||st.picks.length>=3)return;
+  const id=nIdx[norm(n)];
+  if(id){if(!st.picks.some(p=>p.id===id))st.picks.push({id,c:''});$('msg').textContent='一覧にある大会だったので、そちらを選びました'}
+  else{const k='c:'+norm(n);if(st.picks.some(p=>p.id===k)){$('msg').textContent='その大会はもう選んでいます';return}st.picks.push({id:k,n,c:''});$('msg').textContent=''}
+  $('cus').value='';list();slots();snap();
+}
+$('cusb').addEventListener('click',addCus);
+$('cus').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addCus()}});
+$('free').addEventListener('input',e=>{st.free=e.target.value;upSend();snap()});
+$('tVote').addEventListener('click',()=>tab('vote'));
+$('tRank').addEventListener('click',()=>tab('rank'));
+const ready=()=>/^https:\/\/script\.google\.com\//.test(API);
+async function api(params){
+  const u=new URL(API);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await fetch(u,{signal:ctl.signal});return await r.json()}finally{clearTimeout(tm)}
+}
+async function load(){
+  if(!ready())return;
+  try{
+    const r=await api(ADMIN?{action:'results',key:ADMIN}:{action:'results'});
+    if(!r||!r.ok)throw 0;
+    dbReady=true;open=!!r.open;owner=!!r.admin;srvN=+r.n||0;votes=Array.isArray(r.votes)?r.votes:null;
+    $('dbn').textContent='締め切り：12月26日(土) 朝8:00。1人1票、締め切りまでは選び直して再投票できます';
+  }catch(e){if(!dbReady)$('dbn').textContent='投票サーバーに接続できませんでした。少し待って開き直してください'}
+  upSend();rank();
+}
+
+$('send').addEventListener('click',async()=>{
+  if(!ready())return;
+  if(Date.now()>=REL){upSend();$('msg').textContent='投票は12月26日 8:00で締め切りました';return}
+  const b=$('send');b.disabled=true;$('msg').textContent='送信中…';
+  const body={token,nick:st.nick.trim().slice(0,20),free:st.free.trim().slice(0,300),
+    picks:st.picks.slice(0,3).map(p=>byId[p.id]?{id:p.id,c:String(p.c||'').trim().slice(0,60)}:{id:p.id,n:String(p.n||'').slice(0,60),c:String(p.c||'').trim().slice(0,60)})};
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json());
+    if(r&&r.ok){$('msg').textContent='投票しました！ 締め切りまでは選び直して再投票できます';load()}
+    else $('msg').textContent=r&&r.error==='closed'?'投票は締め切られています':'投票できませんでした。もう一度お試しください';
+  }catch(err){$('msg').textContent='送信に失敗しました。通信状態を確認してもう一度お試しください'}
+  upSend();
+});
+
+async function boot(){
+  if(!ready()){$('dbn').textContent='（設定前）index.html の API に Apps Script のURLを貼ってください';return}
+  api({action:'mine',token}).then(r=>{const v=r&&r.ok&&r.vote;if(!v||st.picks.length)return;
+    st.picks=(Array.isArray(v.picks)?v.picks:[]).filter(p=>info(p)).slice(0,3).map(p=>byId[canon(String(p.id))]?{id:canon(String(p.id)),c:String(p.c||'')}:{id:'c:'+norm(p.n),n:String(p.n).trim().slice(0,60),c:String(p.c||'')});
+    st.nick=String(v.nick||'');$('nick').value=st.nick;st.free=String(v.free||'');$('free').value=st.free;list();slots();snap();$('msg').textContent='前回の投票を読み込みました'}).catch(()=>{});
+  load();
+}
+
+let d={};try{d=JSON.parse(ls('draft')||'{}')||{}}catch(e){}
+if(Array.isArray(d.picks)){st={...st,...d};const s=new Set();st.picks=st.picks.filter(p=>p&&p.id).map(p=>({...p,id:canon(String(p.id))})).filter(p=>!s.has(p.id)&&s.add(p.id)).slice(0,3)}
+all();boot();
+}
+</script>
+</body>
+</html>
